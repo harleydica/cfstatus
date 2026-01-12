@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>TFK Home Cloudflare Status</title>
+
+<style>
+:root{
+  --bg:#0b0e13;
+  --card:#161b22;
+  --border:#2a2f3a;
+  --text:#eaeaea;
+  --muted:#9aa4b2;
+
+  --green:#2ecc71;
+  --yellow:#f1c40f;
+  --red:#e74c3c;
+  --purple:#9b59b6;
+  --blue:#4da3ff;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:20px 28px;
+  background:linear-gradient(180deg,#0b0e13,#07090d);
+  color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+
+/* ================= HEADER ================= */
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  color:#111;
+}
+
+.header-title{
+  font-size:22px;
+  font-weight:700;
+}
+
+.client-ip{
+  font-size:13px;
+  color:var(--muted);
+}
+
+/* ================= SUMMARY ================= */
+.summary{
+  margin:14px 0 30px;
+  padding:14px 18px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-weight:600;
+}
+
+.summary.ok{background:rgba(46,204,113,.12);color:var(--green)}
+.summary.warn{background:rgba(241,196,15,.12);color:var(--yellow)}
+.summary.bad{background:rgba(231,76,60,.12);color:var(--red)}
+
+.summary span{font-size:22px}
+
+/* ================= SECTIONS ================= */
+h2{
+  margin:26px 0 12px;
+  font-size:18px;
+  border-bottom:1px solid var(--border);
+  padding-bottom:6px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:14px;
+}
+
+/* ================= CARDS ================= */
+.card{
+  background:var(--card);
+  border-left:5px solid var(--border);
+  padding:14px 16px;
+  border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+
+.card .title{
+  font-weight:600;
+  margin-bottom:6px;
+}
+
+.meta{
+  font-size:13px;
+  color:var(--muted);
+}
+
+.badge{
+  display:inline-block;
+  padding:3px 10px;
+  font-size:12px;
+  border-radius:999px;
+  margin:6px 0;
+}
+
+.operational{border-color:var(--green)}
+.partial_outage{border-color:var(--yellow)}
+.major_outage{border-color:var(--red)}
+
+.badge-op{background:rgba(46,204,113,.15);color:var(--green)}
+.badge-po{background:rgba(241,196,15,.15);color:var(--yellow)}
+.badge-mo{background:rgba(231,76,60,.15);color:var(--red)}
+
+/* ================= MAINTENANCE ================= */
+.maintenance-card{
+  grid-column:1 / -1;
+  border-color:var(--purple);
+}
+
+.badge-maint{
+  background:rgba(155,89,182,.15);
+  color:var(--purple);
+}
+
+pre{
+  white-space:pre-wrap;
+  font-size:13px;
+  color:var(--muted);
+  margin-top:10px;
+}
+
+a{
+  color:var(--blue);
+  font-size:13px;
+  text-decoration:none;
+}
+
+a:hover{text-decoration:underline}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo">
+        <img class="logo" src="https://taufikcrisnawan.dev/icon-192x192.png" alt="TFK LOGO">
+    </div>
+    <div class="header-title">TFK Home Cloudflare Status</div>
+  </div>
+  <div class="client-ip" id="client-ip">IP: detecting...</div>
+</div>
+
+<!-- SUMMARY -->
+<div id="summary" class="summary ok">
+  <span>🟢</span>
+  <div>All systems operational</div>
+</div>
+
+<h2>Cloudflare Status – Indonesia</h2>
+<div id="status" class="grid"></div>
+
+<h2>Scheduled Maintenance – Indonesia</h2>
+<div id="maintenance" class="grid"></div>
+
+<script>
+/* ================= CLIENT IP ================= */
+fetch("https://api.ipify.org?format=json")
+  .then(r=>r.json())
+  .then(d=>{
+    document.getElementById("client-ip").innerText="IP: "+d.ip;
+  });
+
+/* ================= STATUS ================= */
+fetch("/api/status")
+.then(r=>r.json())
+.then(data=>{
+  const el=document.getElementById("status");
+  let hasOutage=false, hasPartial=false;
+
+  data.forEach(c=>{
+    if(c.status==="major_outage") hasOutage=true;
+    if(c.status==="partial_outage") hasPartial=true;
+
+    const badge=
+      c.status==="operational"?"badge-op":
+      c.status==="partial_outage"?"badge-po":"badge-mo";
+
+    const d=document.createElement("div");
+    d.className=`card ${c.status}`;
+    d.innerHTML=`
+      <div class="title">${c.name}</div>
+      <span class="badge ${badge}">${c.status}</span>
+      <div class="meta">
+        Updated: ${new Date(c.updated_at).toLocaleString("id-ID")}
+      </div>
+    `;
+    el.appendChild(d);
+  });
+
+  const summary=document.getElementById("summary");
+  if(hasOutage){
+    summary.className="summary bad";
+    summary.innerHTML="<span>🔴</span><div>Major outage detected in Indonesia</div>";
+  }else if(hasPartial){
+    summary.className="summary warn";
+    summary.innerHTML="<span>🟡</span><div>Some locations experiencing degraded performance</div>";
+  }else{
+    summary.className="summary ok";
+    summary.innerHTML="<span>🟢</span><div>All Cloudflare Indonesia locations operational</div>";
+  }
+});
+
+/* ================= MAINTENANCE ================= */
+fetch("/api/maintenance")
+.then(r=>r.json())
+.then(data=>{
+  const el=document.getElementById("maintenance");
+
+  if(!data || !data.length){
+    el.innerHTML="<i style='color:#9aa4b2'>No scheduled maintenance</i>";
+    return;
+  }
+
+  data.forEach(m=>{
+    const scheduledFor = m.scheduled_for ? new Date(m.scheduled_for).toLocaleString('id-ID') : 'TBA';
+    const scheduledUntil = m.scheduled_until ? new Date(m.scheduled_until).toLocaleString('id-ID') : null;
+    const desc = m.description && m.description.trim() ? m.description : 'No description';
+
+    const d=document.createElement("div");
+    d.className="card maintenance-card";
+    d.innerHTML=`
+      <div class="title">${m.title || 'Untitled'}</div>
+      <div class="meta"><span class="badge badge-maint">Scheduled Maintenance</span></div>
+      <pre>${scheduledFor}${scheduledUntil ? ' → '+scheduledUntil : ''}</pre>
+      <pre>${desc}</pre>
+      <a href="${m.shortlink || '#'}" target="_blank">Detail</a>
+    `;
+    el.appendChild(d);
+  });
+});
+</script>
+
+</body>
+</html>
