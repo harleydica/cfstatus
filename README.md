@@ -1,6 +1,6 @@
 # TFK Home — Cloudflare Status
 
-Ringkasan singkat proyek: aplikasi Node.js + Express untuk menampilkan status Cloudflare (lokasi Indonesia) dan jadwal maintenance. Bisa dijalankan secara lokal atau di Docker.
+Aplikasi Node.js + Express untuk menampilkan status Cloudflare (lokasi Indonesia) dan jadwal maintenance. Bisa dijalankan secara lokal atau di Docker.
 
 ## Prasyarat
 - Node.js v18+ (direkomendasikan v22)
@@ -17,13 +17,7 @@ Ringkasan singkat proyek: aplikasi Node.js + Express untuk menampilkan status Cl
    ```bash
    npm install
    ```
-3. Buat file `.env` di root (contoh minimal):
-   ```env
-   PORT=3000
-   NODE_ENV=production
-   # tambahkan variabel Cloudflare API jika service memerlukannya, mis: CF_API_TOKEN=...
-   ```
-   Jangan commit `.env`.
+3. Copy file `.env` dan isi variablenya.
 
 4. Jalankan:
    ```bash
@@ -34,22 +28,16 @@ Ringkasan singkat proyek: aplikasi Node.js + Express untuk menampilkan status Cl
 5. Buka di browser: http://localhost:3000
 
 ## Docker
-Build image lokal:
-```bash
-docker build -t cfstatus:latest .
-```
 
 Jalankan container:
 ```bash
-docker run --env-file .env -p 3000:3000 --rm cfstatus:latest
+docker run --env-file .env -p 3000:3000 --rm harleydica/cfstatus:latest
 ```
 
 Dengan docker-compose (file `docker-compose.yml` sudah tersedia):
 ```bash
-docker compose up --build -d
+docker compose up -d
 ```
-
-Contoh nama image yang disarankan: `cfstatus:latest` atau `youruser/cfstatus:1.0.0`.
 
 ## Endpoints API
 - GET /api/status      — daftar komponen / lokasi status Cloudflare
@@ -68,6 +56,3 @@ curl http://localhost:3000/api/maintenance | jq
 ## Kontribusi
 - Perbaiki bug, tambahkan fitur, atau ajukan pull request.
 - Pastikan `.env` tidak ikut ter-commit.
-
-## Lisensi
-Lisensi sesuai yang ditentukan dalam repo (jika tidak ada, anggap MIT).
