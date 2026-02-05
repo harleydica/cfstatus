@@ -1,6 +1,6 @@
 services:
   web:
-    image: cfstatus:latest
+    image: harleydica/cfstatus:latest
     restart: always
     ports:
       - "3003:3000"
