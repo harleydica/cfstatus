@@ -1,6 +1,6 @@
 const express = require("express");
 const axios = require("axios");
-const nodemailer = require("nodemailer");
+const { sendEmail } = require("./email/mailer");
 const cron = require("node-cron");
 const fs = require("fs");
 
@@ -16,18 +16,6 @@ const MAINT_FILE = "./last-maintenance.json";
 
 app.use(express.static("public"));
 
-/* =========================
-   EMAIL CONFIG
-========================= */
-const transporter = nodemailer.createTransport({
-  host: "mail.karyasija.id",
-  port: 587,
-  secure: false,
-  auth: {
-    user: "notifier@karyasija.id",
-    pass: "Admin@stembayo123",
-  },
-});
 
 /* =========================
    HELPERS
@@ -44,15 +32,6 @@ function loadJSON(file) {
 
 function saveJSON(file, data) {
   fs.writeFileSync(file, JSON.stringify(data, null, 2));
-}
-
-async function sendEmail(subject, html) {
-  await transporter.sendMail({
-    from: `"Cloudflare Monitor" <notifier@karyasija.id>`,
-    to: "taufiklah87@gmail.com",
-    subject,
-    html,
-  });
 }
 
 /* =========================
